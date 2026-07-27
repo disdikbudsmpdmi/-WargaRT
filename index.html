@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistem Informasi Administrasi RT/RW</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts Poppins -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            clay: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              200: '#bbf7d0',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              dark: '#064e3b',
+              teal: '#0d9488',
+              tealDark: '#115e59'
+            }
+          },
+          fontFamily: {
+            sans: ['Poppins', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Mode Fullscreen / Hide Blogger Template Elements */
+    #header, #sidebar-wrapper, .post-title, .post-footer, #footer-wrapper, .blog-pager {
+      display: none !important;
+    }
+    body {
+      background-color: #f3f4f6;
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+    }
+
+    /* Claymorphism & Modern Soft Curves */
+    .clay-card {
+      background: #ffffff;
+      border-radius: 24px;
+      box-shadow: 0 10px 25px -5px rgba(16, 185, 129, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+      border: 1px solid rgba(230, 245, 238, 0.8);
+    }
+    .clay-header {
+      background: linear-gradient(135deg, #0d9488 0%, #10b981 100%);
+      border-bottom-left-radius: 30px;
+      border-bottom-right-radius: 30px;
+    }
+    .clay-btn {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      border-radius: 50px;
+      transition: all 0.2s ease-in-out;
+      box-shadow: 0 4px 14px 0 rgba(16, 185, 129, 0.39);
+    }
+    .clay-btn:active {
+      transform: scale(0.97);
+    }
+    .clay-input {
+      border-radius: 50px;
+      border: 1.5px solid #d1d5db;
+      padding: 12px 20px;
+      transition: all 0.2s ease;
+    }
+    .clay-input:focus {
+      outline: none;
+      border-color: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+    }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: 480px;
+      width: 100%;
+      background: #ffffff;
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      box-shadow: 0 -5px 20px rgba(0, 0, 0, 0.08);
+      z-index: 50;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased flex justify-center bg-slate-100 min-h-screen">
+
+  <!-- Gambar Thumbnail Tersembunyi untuk Blogger Share Preview -->
+  <div style="display:none;">
+    <img src="https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=800&auto=format&fit=crop" alt="SI RT/RW App Thumbnail">
+  </div>
+
+  <!-- Main Container Mobile Wrapper Frame -->
+  <div class="w-full max-w-[480px] bg-slate-50 min-h-screen flex flex-col relative shadow-2xl pb-24 overflow-x-hidden">
+
+    <!-- KONFIGURASI GLOBAL JS -->
+    <script>
+      // KONFIGURASI APLIKASI
+      // UBAH IS_PREVIEW KE false JIKA AKAN DI-DEPLOY KE BLOGGER TERINTEGRASI GAS
+      const IS_PREVIEW = false; 
+      const GAS_URL = "https://script.google.com/macros/s/AKfycby5E7yDxVCnJLAjjCRqsxOklCg8qWDOdpFTH1zOAgvVtGWkpmIvr7GGKVv0IEEp2oNZ/exec";
+
+      // DATABASE STATE DUMMY UNTUK PREVIEW MODE
+      let currentUser = null;
+      let stateData = {
+        penduduk: [
+          { id: 'P01', nik: '3201012304850001', noKK: '3201012300001111', nama: 'Bpk. Ahmad Subagja', jk: 'Laki-laki', ttl: 'Jakarta, 12-04-1985', agama: 'Islam', statusKawin: 'Kawin', pekerjaan: 'Karyawan Swasta', hp: '081298765432', blok: 'Blok A3 No. 12', status: 'Tetap' },
+          { id: 'P02', nik: '3201015608900002', noKK: '3201012300002222', nama: 'Ibu Siti Rahmawati', jk: 'Perempuan', ttl: 'Bandung, 20-08-1990', agama: 'Islam', statusKawin: 'Kawin', pekerjaan: 'Ibu Rumah Tangga', hp: '081311223344', blok: 'Blok A3 No. 12', status: 'Tetap' },
+          { id: 'P03', nik: '3201011102950003', noKK: '3201012300003333', nama: 'Budi Santoso', jk: 'Laki-laki', ttl: 'Bogor, 11-02-1995', agama: 'Islam', statusKawin: 'Belum Kawin', pekerjaan: 'Wirausaha', hp: '085699887766', blok: 'Blok B1 No. 05', status: 'Kontrak' }
+        ],
+        iuran: [
+          { id: 'I01', userId: 'U02', nama: 'Budi Santoso', blok: 'Blok B1 No. 05', bulan: 'Juli 2026', nominal: 50000, tgl: '2026-07-10', metode: 'Transfer Bank', bukti: 'https://placehold.co/300x400/e2e8f0/1e293b?text=Bukti+Transfer', status: 'Lunas', catatan: 'Pembayaran iuran keamanan & kebersihan' },
+          { id: 'I02', userId: 'U02', nama: 'Budi Santoso', blok: 'Blok B1 No. 05', bulan: 'Agustus 2026', nominal: 50000, tgl: '2026-07-25', metode: 'Transfer QRIS', bukti: 'https://placehold.co/300x400/e2e8f0/1e293b?text=Bukti+QRIS', status: 'Pending', catatan: 'Menunggu konfirmasi admin' }
+        ],
+        surat: [
+          { id: 'S01', userId: 'U02', nama: 'Budi Santoso', nik: '3201011102950003', jenis: 'Surat Keterangan Domisili', keperluan: 'Persyaratan Pembukaan Rekening Bank', tgl: '2026-07-20', status: 'Disetujui', noSurat: '001/RT03/VII/2026', catatan: 'Silahkan cetak atau ambil di rumah Ketua RT' }
+        ],
+        kas: [
+          { id: 'K01', tgl: '2026-07-01', jenis: 'Pemasukan', kategori: 'Iuran Warga', keterangan: 'Kolektif Iuran Keamanan Bulan Juni', nominal: 1850000, petugas: 'Bendahara RT' },
+          { id: 'K02', tgl: '2026-07-15', jenis: 'Pengeluaran', kategori: 'Operasional', keterangan: 'Honor Petugas Keamanan & Kebersihan', nominal: 1200000, petugas: 'Bendahara RT' },
+          { id: 'K03', tgl: '2026-07-22', jenis: 'Pengeluaran', kategori: 'Perbaikan', keterangan: 'Perbaikan Lampu Jalan Gang B', nominal: 350000, petugas: 'Bendahara RT' }
+        ],
+        agenda: [
+          { id: 'A01', judul: 'Kerja Bakti Masal RT 03', tgl: '2026-08-02 07:30', lokasi: 'Lapangan RT 03', ket: 'Membersihkan selokan jelang musim hujan & pemasangan bendera HUT RI', status: 'Akan Datang' },
+          { id: 'A02', judul: 'Rapat Rutin Bulanan Warga', tgl: '2026-08-10 19:30', lokasi: 'Balai Warga', ket: 'Pembentukan panitia perlombaan 17 Agustus', status: 'Akan Datang' }
+        ]
+      };
+    </script>
+
+    <!-- TOP SYSTEM NOTIFICATION BANNER -->
+    <div id="previewBanner" class="bg-amber-500 text-white text-[11px] px-3 py-1 text-center font-medium flex justify-between items-center z-50">
+      <span><i class="fa-solid fa-flask mr-1"></i> Mode Preview Canvas (Data Dummy Active)</span>
+      <span class="underline cursor-pointer" onclick="toggleConfigInfo()">Info Login</span>
+    </div>
+
+    <!-- VIEW 1: AUTHENTICATION (LOGIN / REGISTER) -->
+    <div id="viewAuth" class="p-6 flex flex-col justify-center min-h-[90vh] bg-gradient-to-b from-clay-50 to-emerald-100">
+      <div class="text-center mb-6">
+        <div class="w-20 h-20 bg-emerald-600 rounded-3xl mx-auto flex items-center justify-center text-white text-3xl shadow-lg shadow-emerald-300 mb-3 transform rotate-3">
+          <i class="fa-solid fa-city"></i>
+        </div>
+        <h1 class="text-2xl font-bold text-slate-800">SatuRT Apps</h1>
+        <p class="text-xs text-slate-500 mt-1">Sistem Informasi & Administrasi Warga RT/RW</p>
+      </div>
+
+      <div class="clay-card p-6 bg-white/90 backdrop-blur-sm shadow-xl">
+        <!-- Auth Tabs -->
+        <div class="flex border-b mb-5 text-sm font-semibold">
+          <button id="tabLogin" onclick="switchAuthTab('login')" class="w-1/2 pb-2 text-emerald-600 border-b-2 border-emerald-600">Masuk</button>
+          <button id="tabRegister" onclick="switchAuthTab('register')" class="w-1/2 pb-2 text-slate-400">Daftar Warga</button>
+        </div>
+
+        <!-- Form Login -->
+        <form id="formLogin" onsubmit="handleLogin(event)" class="space-y-4">
+          <div>
+            <label class="text-xs text-slate-600 font-semibold mb-1 block">Username / NIK</label>
+            <div class="relative">
+              <i class="fa-solid fa-user absolute left-4 top-3.5 text-slate-400 text-sm"></i>
+              <input type="text" id="loginUser" required class="clay-input w-full pl-10 text-xs" placeholder="Masukkan username / NIK">
+            </div>
+          </div>
+          <div>
+            <label class="text-xs text-slate-600 font-semibold mb-1 block">Kata Sandi</label>
+            <div class="relative">
+              <i class="fa-solid fa-lock absolute left-4 top-3.5 text-slate-400 text-sm"></i>
+              <input type="password" id="loginPass" required class="clay-input w-full pl-10 text-xs" placeholder="••••••••">
+            </div>
+          </div>
+          <button type="submit" class="clay-btn w-full py-3 text-white font-semibold text-xs mt-2 flex justify-center items-center gap-2">
+            <span>Masuk ke Sistem</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </form>
+
+        <!-- Form Register -->
+        <form id="formRegister" onsubmit="handleRegister(event)" class="space-y-3 hidden">
+          <div>
+            <label class="text-xs text-slate-600 font-semibold mb-1 block">Nama Lengkap</label>
+            <input type="text" id="regNama" required class="clay-input w-full text-xs" placeholder="Sesuai KTP">
+          </div>
+          <div>
+            <label class="text-xs text-slate-600 font-semibold mb-1 block">NIK (Nomor Induk Kependudukan)</label>
+            <input type="number" id="regNIK" required class="clay-input w-full text-xs" placeholder="16 Digit NIK">
+          </div>
+          <div>
+            <label class="text-xs text-slate-600 font-semibold mb-1 block">Nomor Blok / Rumah</label>
+            <input type="text" id="regBlok" required class="clay-input w-full text-xs" placeholder="Contoh: Blok A3 No. 12">
+          </div>
+          <div>
+            <label class="text-xs text-slate-600 font-semibold mb-1 block">Username</label>
+            <input type="text" id="regUser" required class="clay-input w-full text-xs" placeholder="Username login">
+          </div>
+          <div>
+            <label class="text-xs text-slate-600 font-semibold mb-1 block">Kata Sandi</label>
+            <input type="password" id="regPass" required class="clay-input w-full text-xs" placeholder="Password">
+          </div>
+          <button type="submit" class="clay-btn w-full py-3 text-white font-semibold text-xs mt-2">
+            Daftar Sekarang
+          </button>
+        </form>
+
+        <!-- Quick Info Box Demo -->
+        <div class="mt-5 p-3 bg-slate-50 border border-slate-200 rounded-2xl text-[11px] text-slate-600 space-y-1">
+          <div class="font-bold text-slate-700 flex items-center gap-1">
+            <i class="fa-solid fa-key text-amber-500"></i> Akun Demo Mode Preview:
+          </div>
+          <div>• <b>Admin:</b> Username: <code class="bg-amber-100 text-amber-800 px-1 rounded">admin</code> | Pass: <code class="bg-amber-100 text-amber-800 px-1 rounded">edudigital</code></div>
+          <div>• <b>Warga:</b> Username: <code class="bg-emerald-100 text-emerald-800 px-1 rounded">peserta</code> | Pass: <code class="bg-emerald-100 text-emerald-800 px-1 rounded">edudigital</code></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN APP WRAPPER (HIDDEN BEFORE LOGIN) -->
+    <div id="mainApp" class="hidden flex-1 flex flex-col">
+
+      <!-- HEADER TOPBAR -->
+      <div class="clay-header p-5 text-white shadow-lg relative">
+        <div class="flex justify-between items-center mb-3">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-full bg-white/20 border-2 border-white/50 flex items-center justify-center text-lg font-bold">
+              <span id="userAvatar">A</span>
+            </div>
+            <div>
+              <div class="text-[10px] text-emerald-100 uppercase tracking-wider">Selamat Datang</div>
+              <div id="userNameDisplay" class="font-bold text-sm line-clamp-1">Ahmad Subagja</div>
+              <span id="userRoleBadge" class="bg-amber-400 text-amber-900 text-[9px] font-bold px-2 py-0.5 rounded-full uppercase">ADMIN</span>
+            </div>
+          </div>
+          <button onclick="handleLogout()" class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center hover:bg-white/30 text-xs">
+            <i class="fa-solid fa-right-from-bracket"></i>
+          </button>
+        </div>
+
+        <!-- Quick Status Card Header -->
+        <div class="bg-white/10 backdrop-blur-md rounded-2xl p-3 flex justify-between items-center border border-white/20 text-xs">
+          <div>
+            <div class="text-[10px] text-emerald-100">Kas RT Saat Ini</div>
+            <div id="headerKasSaldo" class="text-base font-bold text-white">Rp 300.000</div>
+          </div>
+          <div class="text-right">
+            <div class="text-[10px] text-emerald-100">Tanggal Hari Ini</div>
+            <div id="currentDateDisplay" class="font-medium text-white">27 Jul 2026</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MAIN CONTENT AREA SWITCHER -->
+      <div id="contentArea" class="p-4 flex-1">
+
+        <!-- TAB 1: DASHBOARD / BERANDA -->
+        <div id="pageDashboard" class="space-y-4">
+          <!-- Banner Pengumuman -->
+          <div class="clay-card p-4 bg-gradient-to-r from-emerald-50 to-teal-50 border-l-4 border-emerald-500">
+            <div class="flex items-start gap-3">
+              <i class="fa-solid fa-bullhorn text-emerald-600 text-xl mt-0.5"></i>
+              <div>
+                <h3 class="text-xs font-bold text-slate-800">Pengumuman RT 03</h3>
+                <p class="text-[11px] text-slate-600 mt-1">Pembayaran Iuran Warga bulan ini telah dibuka. Harap gunakan menu Iuran untuk konfirmasi pembayaran.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Navigation Menu Icons (Clay Style Inspired) -->
+          <div class="grid grid-cols-4 gap-3 text-center">
+            <button onclick="navigateTo('penduduk')" class="clay-card p-3 flex flex-col items-center hover:bg-emerald-50 transition">
+              <div class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-lg mb-1">
+                <i class="fa-solid fa-users"></i>
+              </div>
+              <span class="text-[10px] font-semibold text-slate-700">Penduduk</span>
+            </button>
+            <button onclick="navigateTo('iuran')" class="clay-card p-3 flex flex-col items-center hover:bg-emerald-50 transition">
+              <div class="w-10 h-10 rounded-2xl bg-teal-100 text-teal-600 flex items-center justify-center text-lg mb-1">
+                <i class="fa-solid fa-wallet"></i>
+              </div>
+              <span class="text-[10px] font-semibold text-slate-700">Iuran</span>
+            </button>
+            <button onclick="navigateTo('surat')" class="clay-card p-3 flex flex-col items-center hover:bg-emerald-50 transition">
+              <div class="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-lg mb-1">
+                <i class="fa-solid fa-file-signature"></i>
+              </div>
+              <span class="text-[10px] font-semibold text-slate-700">Surat</span>
+            </button>
+            <button onclick="navigateTo('kas')" class="clay-card p-3 flex flex-col items-center hover:bg-emerald-50 transition">
+              <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-lg mb-1">
+                <i class="fa-solid fa-coins"></i>
+              </div>
+              <span class="text-[10px] font-semibold text-slate-700">Kas RT</span>
+            </button>
+          </div>
+
+          <!-- Widget Ringkasan Administrasi -->
+          <div class="clay-card p-4">
+            <h3 class="text-xs font-bold text-slate-700 mb-3 flex items-center gap-2">
+              <i class="fa-solid fa-chart-pie text-emerald-500"></i> Ringkasan RT 03
+            </h3>
+            <div class="grid grid-cols-2 gap-3 text-xs">
+              <div class="bg-slate-50 p-3 rounded-2xl border border-slate-100">
+                <span class="text-slate-400 text-[10px] block">Total Penduduk</span>
+                <span id="dashTotalPenduduk" class="text-base font-bold text-slate-800">3 Orang</span>
+              </div>
+              <div class="bg-slate-50 p-3 rounded-2xl border border-slate-100">
+                <span class="text-slate-400 text-[10px] block">Surat Pending</span>
+                <span id="dashSuratPending" class="text-base font-bold text-amber-600">0 Permohonan</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Agenda Kegiatan Mendatang -->
+          <div class="clay-card p-4">
+            <div class="flex justify-between items-center mb-3">
+              <h3 class="text-xs font-bold text-slate-700 flex items-center gap-2">
+                <i class="fa-solid fa-calendar-days text-emerald-500"></i> Agenda Kegiatan
+              </h3>
+              <button onclick="navigateTo('agenda')" class="text-[10px] text-emerald-600 font-semibold">Lihat Semua</button>
+            </div>
+            <div id="dashAgendaList" class="space-y-2">
+              <!-- Item Agenda Rendered Dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: DATA PENDUDUK -->
+        <div id="pagePenduduk" class="space-y-4 hidden">
+          <div class="flex justify-between items-center">
+            <div>
+              <h2 class="text-sm font-bold text-slate-800">Data Penduduk RT</h2>
+              <p class="text-[10px] text-slate-500">Daftar warga terdaftar dalam lingkup RT 03</p>
+            </div>
+            <button id="btnTambahPenduduk" onclick="openModalPenduduk()" class="clay-btn text-white text-xs px-3 py-2 flex items-center gap-1 font-medium">
+              <i class="fa-solid fa-plus"></i> Tambah
+            </button>
+          </div>
+
+          <!-- Filter Search -->
+          <div class="relative">
+            <i class="fa-solid fa-magnifying-glass absolute left-4 top-3 text-slate-400 text-xs"></i>
+            <input type="text" id="searchPenduduk" onkeyup="renderPendudukList()" class="clay-input w-full pl-9 py-2 text-xs" placeholder="Cari nama, NIK, atau Blok...">
+          </div>
+
+          <!-- List Penduduk -->
+          <div id="listPenduduk" class="space-y-3">
+            <!-- Dynamic Content -->
+          </div>
+        </div>
+
+        <!-- TAB 3: IURAN WARGA -->
+        <div id="pageIuran" class="space-y-4 hidden">
+          <div class="flex justify-between items-center">
+            <div>
+              <h2 class="text-sm font-bold text-slate-800">Iuran & Kas Warga</h2>
+              <p class="text-[10px] text-slate-500">Histori & Pembayaran Iuran Kebersihan / Keamanan</p>
+            </div>
+            <button onclick="openModalBayarIuran()" class="clay-btn text-white text-xs px-3 py-2 flex items-center gap-1 font-medium">
+              <i class="fa-solid fa-paper-plane"></i> Bayar Iuran
+            </button>
+          </div>
+
+          <!-- Tab Status Filter -->
+          <div class="flex bg-slate-200/60 p-1 rounded-full text-xs font-semibold text-slate-600">
+            <button onclick="filterIuranStatus('Semua')" id="btnFilterIuranSemua" class="w-1/3 py-1.5 rounded-full bg-white text-emerald-700 shadow-sm">Semua</button>
+            <button onclick="filterIuranStatus('Pending')" id="btnFilterIuranPending" class="w-1/3 py-1.5 rounded-full">Pending</button>
+            <button onclick="filterIuranStatus('Lunas')" id="btnFilterIuranLunas" class="w-1/3 py-1.5 rounded-full">Lunas</button>
+          </div>
+
+          <!-- List Iuran -->
+          <div id="listIuran" class="space-y-3">
+            <!-- Dynamic Content -->
+          </div>
+        </div>
+
+        <!-- TAB 4: SURAT PENGANTAR -->
+        <div id="pageSurat" class="space-y-4 hidden">
+          <div class="flex justify-between items-center">
+            <div>
+              <h2 class="text-sm font-bold text-slate-800">Surat Pengantar RT</h2>
+              <p class="text-[10px] text-slate-500">Pengajuan surat administrasi untuk RW / Desa</p>
+            </div>
+            <button onclick="openModalPengajuanSurat()" class="clay-btn text-white text-xs px-3 py-2 flex items-center gap-1 font-medium">
+              <i class="fa-solid fa-pen-to-square"></i> Buat Surat
+            </button>
+          </div>
+
+          <div id="listSurat" class="space-y-3">
+            <!-- Dynamic Content -->
+          </div>
+        </div>
+
+        <!-- TAB 5: KAS RT -->
+        <div id="pageKas" class="space-y-4 hidden">
+          <div class="flex justify-between items-center">
+            <div>
+              <h2 class="text-sm font-bold text-slate-800">Laporan Kas RT</h2>
+              <p class="text-[10px] text-slate-500">Transparansi Keuangan Pemasukan & Pengeluaran</p>
+            </div>
+            <button id="btnTambahKas" onclick="openModalKas()" class="clay-btn text-white text-xs px-3 py-2 flex items-center gap-1 font-medium">
+              <i class="fa-solid fa-plus"></i> Transaksi
+            </button>
+          </div>
+
+          <!-- Card Total Kas Summary -->
+          <div class="clay-card p-4 bg-gradient-to-br from-emerald-600 to-teal-700 text-white">
+            <div class="text-[11px] text-emerald-100">Total Saldo Kas RT saat ini</div>
+            <div id="kasSaldoUtama" class="text-2xl font-bold mt-1">Rp 300.000</div>
+            <div class="grid grid-cols-2 gap-2 mt-4 pt-3 border-t border-white/20 text-xs">
+              <div>
+                <span class="text-[10px] text-emerald-200 block">Total Pemasukan</span>
+                <span id="kasTotalMasuk" class="font-bold text-emerald-200">Rp 1.850.000</span>
+              </div>
+              <div>
+                <span class="text-[10px] text-emerald-200 block">Total Pengeluaran</span>
+                <span id="kasTotalKeluar" class="font-bold text-rose-200">Rp 1.550.000</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- List Transaksi Kas -->
+          <div id="listKas" class="space-y-2">
+            <!-- Dynamic Content -->
+          </div>
+        </div>
+
+        <!-- TAB 6: AGENDA KEGIATAN -->
+        <div id="pageAgenda" class="space-y-4 hidden">
+          <div class="flex justify-between items-center">
+            <div>
+              <h2 class="text-sm font-bold text-slate-800">Agenda & Kegiatan</h2>
+              <p class="text-[10px] text-slate-500">Jadwal kegiatan gotong royong dan rapat RT</p>
+            </div>
+            <button id="btnTambahAgenda" onclick="openModalAgenda()" class="clay-btn text-white text-xs px-3 py-2 flex items-center gap-1 font-medium">
+              <i class="fa-solid fa-calendar-plus"></i> Agenda Baru
+            </button>
+          </div>
+
+          <div id="listAgendaFull" class="space-y-3">
+            <!-- Dynamic Content -->
+          </div>
+        </div>
+
+      </div>
+
+      <!-- FLOATING BOTTOM NAVIGATION BAR (Clay Styled) -->
+      <nav class="bottom-nav flex justify-around items-center py-2 px-3 border-t">
+        <button onclick="navigateTo('dashboard')" id="navDashboard" class="flex flex-col items-center text-emerald-600">
+          <i class="fa-solid fa-house text-lg"></i>
+          <span class="text-[10px] font-medium mt-0.5">Beranda</span>
+        </button>
+        <button onclick="navigateTo('penduduk')" id="navPenduduk" class="flex flex-col items-center text-slate-400">
+          <i class="fa-solid fa-address-book text-lg"></i>
+          <span class="text-[10px] font-medium mt-0.5">Penduduk</span>
+        </button>
+        <button onclick="navigateTo('iuran')" id="navIuran" class="flex flex-col items-center text-slate-400">
+          <i class="fa-solid fa-receipt text-lg"></i>
+          <span class="text-[10px] font-medium mt-0.5">Iuran</span>
+        </button>
+        <button onclick="navigateTo('surat')" id="navSurat" class="flex flex-col items-center text-slate-400">
+          <i class="fa-solid fa-envelope-open-text text-lg"></i>
+          <span class="text-[10px] font-medium mt-0.5">Surat</span>
+        </button>
+        <button onclick="navigateTo('kas')" id="navKas" class="flex flex-col items-center text-slate-400">
+          <i class="fa-solid fa-chart-line text-lg"></i>
+          <span class="text-[10px] font-medium mt-0.5">Kas RT</span>
+        </button>
+      </nav>
+
+    </div>
+
+  </div>
+
+  <!-- MODAL DIALOGS -->
+
+  <!-- Modal Form Penduduk -->
+  <div id="modalPenduduk" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 hidden backdrop-blur-sm">
+    <div class="clay-card w-full max-w-md bg-white p-5 max-h-[90vh] overflow-y-auto custom-scroll">
+      <div class="flex justify-between items-center border-b pb-3 mb-3">
+        <h3 id="modalPendudukTitle" class="text-sm font-bold text-slate-800">Tambah Data Penduduk</h3>
+        <button onclick="closeModal('modalPenduduk')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form onsubmit="handleSavePenduduk(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="pendudukId">
+        <div>
+          <label class="font-semibold block mb-1">Nama Lengkap</label>
+          <input type="text" id="pNama" required class="clay-input w-full" placeholder="Sesuai KTP">
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="font-semibold block mb-1">NIK</label>
+            <input type="number" id="pNIK" required class="clay-input w-full" placeholder="16 digit NIK">
+          </div>
+          <div>
+            <label class="font-semibold block mb-1">No. KK</label>
+            <input type="number" id="pNoKK" required class="clay-input w-full" placeholder="16 digit KK">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="font-semibold block mb-1">Jenis Kelamin</label>
+            <select id="pJK" class="clay-input w-full">
+              <option value="Laki-laki">Laki-laki</option>
+              <option value="Perempuan">Perempuan</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-semibold block mb-1">Status Warga</label>
+            <select id="pStatus" class="clay-input w-full">
+              <option value="Tetap">Tetap</option>
+              <option value="Kontrak">Kontrak</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="font-semibold block mb-1">Tempat, Tanggal Lahir</label>
+          <input type="text" id="pTTL" class="clay-input w-full" placeholder="Contoh: Jakarta, 12-05-1990">
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="font-semibold block mb-1">Blok / Rumah</label>
+            <input type="text" id="pBlok" required class="clay-input w-full" placeholder="Blok A3 No. 12">
+          </div>
+          <div>
+            <label class="font-semibold block mb-1">No. WhatsApp/HP</label>
+            <input type="text" id="pHP" class="clay-input w-full" placeholder="08123456789">
+          </div>
+        </div>
+        <button type="submit" class="clay-btn w-full py-2.5 text-white font-bold mt-3">Simpan Data Penduduk</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Pembayaran Iuran -->
+  <div id="modalIuran" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 hidden backdrop-blur-sm">
+    <div class="clay-card w-full max-w-md bg-white p-5">
+      <div class="flex justify-between items-center border-b pb-3 mb-3">
+        <h3 class="text-sm font-bold text-slate-800">Form Bayar Iuran Warga</h3>
+        <button onclick="closeModal('modalIuran')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form onsubmit="handleSaveIuran(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="font-semibold block mb-1">Untuk Bulan & Tahun</label>
+          <input type="text" id="iBulan" required class="clay-input w-full" placeholder="Contoh: Agustus 2026">
+        </div>
+        <div>
+          <label class="font-semibold block mb-1">Nominal (Rp)</label>
+          <input type="number" id="iNominal" value="50000" required class="clay-input w-full">
+        </div>
+        <div>
+          <label class="font-semibold block mb-1">Metode Pembayaran</label>
+          <select id="iMetode" class="clay-input w-full">
+            <option value="Transfer Bank">Transfer Bank (BCA 12345678 a/n Bendahara RT)</option>
+            <option value="Transfer QRIS">QRIS RT 03</option>
+            <option value="Tunai">Tunai ke Petugas</option>
+          </select>
+        </div>
+        <div>
+          <label class="font-semibold block mb-1">URL Bukti Transfer / Foto</label>
+          <input type="url" id="iBukti" class="clay-input w-full" placeholder="https://..." value="https://placehold.co/300x400/e2e8f0/1e293b?text=Bukti+Bayar">
+        </div>
+        <button type="submit" class="clay-btn w-full py-2.5 text-white font-bold mt-3">Kirim Konfirmasi Bayar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Pengajuan Surat -->
+  <div id="modalSurat" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 hidden backdrop-blur-sm">
+    <div class="clay-card w-full max-w-md bg-white p-5">
+      <div class="flex justify-between items-center border-b pb-3 mb-3">
+        <h3 class="text-sm font-bold text-slate-800">Pengajuan Surat Pengantar</h3>
+        <button onclick="closeModal('modalSurat')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form onsubmit="handleSaveSurat(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="font-semibold block mb-1">Jenis Surat</label>
+          <select id="sJenis" class="clay-input w-full">
+            <option value="Surat Keterangan Domisili">Surat Keterangan Domisili</option>
+            <option value="Surat Pengantar Pembuatan KTP/KK">Surat Pengantar KTP / KK</option>
+            <option value="Surat Keterangan Usaha (SKU)">Surat Keterangan Usaha (SKU)</option>
+            <option value="Surat Pengantar Nikah">Surat Pengantar Nikah</option>
+            <option value="Surat Keterangan Pindah">Surat Keterangan Pindah</option>
+          </select>
+        </div>
+        <div>
+          <label class="font-semibold block mb-1">Keperluan / Alasan Pengajuan</label>
+          <textarea id="sKeperluan" required rows="3" class="clay-input w-full rounded-2xl" placeholder="Jelaskan keperluan pembuatan surat secara rinci..."></textarea>
+        </div>
+        <button type="submit" class="clay-btn w-full py-2.5 text-white font-bold mt-3">Kirim Permohonan Surat</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Kas RT -->
+  <div id="modalKas" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 hidden backdrop-blur-sm">
+    <div class="clay-card w-full max-w-md bg-white p-5">
+      <div class="flex justify-between items-center border-b pb-3 mb-3">
+        <h3 class="text-sm font-bold text-slate-800">Catat Transaksi Kas RT</h3>
+        <button onclick="closeModal('modalKas')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form onsubmit="handleSaveKas(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="font-semibold block mb-1">Jenis Transaksi</label>
+          <select id="kJenis" class="clay-input w-full">
+            <option value="Pemasukan">Pemasukan (+)</option>
+            <option value="Pengeluaran">Pengeluaran (-)</option>
+          </select>
+        </div>
+        <div>
+          <label class="font-semibold block mb-1">Kategori</label>
+          <input type="text" id="kKategori" required class="clay-input w-full" placeholder="Iuran / Operasional / Perbaikan / Dll">
+        </div>
+        <div>
+          <label class="font-semibold block mb-1">Nominal (Rp)</label>
+          <input type="number" id="kNominal" required class="clay-input w-full" placeholder="0">
+        </div>
+        <div>
+          <label class="font-semibold block mb-1">Keterangan Singkat</label>
+          <input type="text" id="kKet" required class="clay-input w-full" placeholder="Detail transaksi...">
+        </div>
+        <button type="submit" class="clay-btn w-full py-2.5 text-white font-bold mt-3">Simpan Transaksi Kas</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Agenda Baru -->
+  <div id="modalAgenda" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 hidden backdrop-blur-sm">
+    <div class="clay-card w-full max-w-md bg-white p-5">
+      <div class="flex justify-between items-center border-b pb-3 mb-3">
+        <h3 class="text-sm font-bold text-slate-800">Tambah Agenda Kegiatan</h3>
+        <button onclick="closeModal('modalAgenda')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form onsubmit="handleSaveAgenda(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="font-semibold block mb-1">Judul Kegiatan</label>
+          <input type="text" id="aJudul" required class="clay-input w-full" placeholder="Kerja Bakti / Rapat RT">
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="font-semibold block mb-1">Tanggal & Waktu</label>
+            <input type="text" id="aTgl" required class="clay-input w-full" placeholder="2026-08-02 08:00">
+          </div>
+          <div>
+            <label class="font-semibold block mb-1">Lokasi</label>
+            <input type="text" id="aLokasi" required class="clay-input w-full" placeholder="Balai Warga / Lapangan">
+          </div>
+        </div>
+        <div>
+          <label class="font-semibold block mb-1">Keterangan</label>
+          <textarea id="aKet" rows="2" class="clay-input w-full rounded-2xl" placeholder="Detail agenda..."></textarea>
+        </div>
+        <button type="submit" class="clay-btn w-full py-2.5 text-white font-bold mt-3">Simpan Agenda</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT APPLICATION LOGIC -->
+  <script>
+    // INITIALIZATION & EVENT HANDLERS
+    document.addEventListener('DOMContentLoaded', function() {
+      // Set current date on dashboard header
+      const today = new Date();
+      const options = { year: 'numeric', month: 'short', day: 'numeric' };
+      document.getElementById('currentDateDisplay').innerText = today.toLocaleDateString('id-ID', options);
+    });
+
+    // API CONNECTOR BRIDGE (PREVIEW DUMMY VS GAS PRODUCTION)
+    async function callGAS(action, payload = {}) {
+      if (IS_PREVIEW) {
+        console.log(`[PREVIEW API CALL] Action: ${action}`, payload);
+        return new Promise((resolve) => setTimeout(() => resolve(handleDummyBackend(action, payload)), 300));
+      } else {
+        try {
+          const response = await fetch(GAS_URL, {
+            method: 'POST',
+            body: JSON.stringify({ action, ...payload })
+          });
+          return await response.json();
+        } catch (err) {
+          console.error("Error communicating with GAS:", err);
+          return { success: false, message: "Gagal terhubung ke backend server." };
+        }
+      }
+    }
+
+    // MOCK BACKEND SIMULATOR FOR CANVAS PREVIEW
+    function handleDummyBackend(action, payload) {
+      if (action === 'login') {
+        if (payload.username === 'admin' && payload.password === 'edudigital') {
+          return { success: true, user: { id: 'U01', nama: 'Bpk. Ahmad Subagja (RT)', role: 'Admin', nik: '3201012304850001', blok: 'Blok A3 No. 12' } };
+        } else if (payload.username === 'peserta' && payload.password === 'edudigital') {
+          return { success: true, user: { id: 'U02', nama: 'Budi Santoso', role: 'Warga', nik: '3201011102950003', blok: 'Blok B1 No. 05' } };
+        } else {
+          return { success: false, message: 'Username atau password salah!' };
+        }
+      }
+      if (action === 'register') {
+        return { success: true, message: 'Pendaftaran berhasil! Silahkan login dengan akun Anda.' };
+      }
+      if (action === 'getPenduduk') return { success: true, data: stateData.penduduk };
+      if (action === 'getIuran') return { success: true, data: stateData.iuran };
+      if (action === 'getSurat') return { success: true, data: stateData.surat };
+      if (action === 'getKas') return { success: true, data: stateData.kas };
+      if (action === 'getAgenda') return { success: true, data: stateData.agenda };
+
+      return { success: true, message: 'Operasi sukses (Preview)' };
+    }
+
+    // AUTH SWITCHING & LOGIC
+    function switchAuthTab(tab) {
+      if (tab === 'login') {
+        document.getElementById('formLogin').classList.remove('hidden');
+        document.getElementById('formRegister').classList.add('hidden');
+        document.getElementById('tabLogin').className = "w-1/2 pb-2 text-emerald-600 border-b-2 border-emerald-600";
+        document.getElementById('tabRegister').className = "w-1/2 pb-2 text-slate-400";
+      } else {
+        document.getElementById('formLogin').classList.add('hidden');
+        document.getElementById('formRegister').classList.remove('hidden');
+        document.getElementById('tabRegister').className = "w-1/2 pb-2 text-emerald-600 border-b-2 border-emerald-600";
+        document.getElementById('tabLogin').className = "w-1/2 pb-2 text-slate-400";
+      }
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const u = document.getElementById('loginUser').value;
+      const p = document.getElementById('loginPass').value;
+
+      const res = await callGAS('login', { username: u, password: p });
+      if (res.success) {
+        currentUser = res.user;
+        document.getElementById('viewAuth').classList.add('hidden');
+        document.getElementById('mainApp').classList.remove('hidden');
+        
+        // Update User UI Status
+        document.getElementById('userNameDisplay').innerText = currentUser.nama;
+        document.getElementById('userAvatar').innerText = currentUser.nama.charAt(0);
+        document.getElementById('userRoleBadge').innerText = currentUser.role;
+        
+        if (currentUser.role === 'Warga') {
+          document.getElementById('userRoleBadge').className = "bg-emerald-100 text-emerald-800 text-[9px] font-bold px-2 py-0.5 rounded-full uppercase";
+          // Sembunyikan tombol admin jika role warga
+          document.getElementById('btnTambahPenduduk').style.display = 'none';
+          document.getElementById('btnTambahKas').style.display = 'none';
+          document.getElementById('btnTambahAgenda').style.display = 'none';
+        }
+
+        refreshAllData();
+        navigateTo('dashboard');
+      } else {
+        alert(res.message);
+      }
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const payload = {
+        nama: document.getElementById('regNama').value,
+        nik: document.getElementById('regNIK').value,
+        blok: document.getElementById('regBlok').value,
+        username: document.getElementById('regUser').value,
+        password: document.getElementById('regPass').value,
+        role: 'Warga'
+      };
+
+      const res = await callGAS('register', payload);
+      alert(res.message);
+      if (res.success) {
+        switchAuthTab('login');
+      }
+    }
+
+    function handleLogout() {
+      currentUser = null;
+      document.getElementById('mainApp').classList.add('hidden');
+      document.getElementById('viewAuth').classList.remove('hidden');
+    }
+
+    // NAVIGATION SYSTEM
+    function navigateTo(pageId) {
+      const pages = ['dashboard', 'penduduk', 'iuran', 'surat', 'kas', 'agenda'];
+      pages.forEach(p => {
+        const el = document.getElementById('page' + p.charAt(0).toUpperCase() + p.slice(1));
+        const nav = document.getElementById('nav' + p.charAt(0).toUpperCase() + p.slice(1));
+        if (el) el.classList.add('hidden');
+        if (nav) nav.className = "flex flex-col items-center text-slate-400";
+      });
+
+      const activePage = document.getElementById('page' + pageId.charAt(0).toUpperCase() + pageId.slice(1));
+      const activeNav = document.getElementById('nav' + pageId.charAt(0).toUpperCase() + pageId.slice(1));
+      if (activePage) activePage.classList.remove('hidden');
+      if (activeNav) activeNav.className = "flex flex-col items-center text-emerald-600 font-bold";
+    }
+
+    // DATA FETCHING & RENDERING
+    async function refreshAllData() {
+      await renderDashboard();
+      await renderPendudukList();
+      await renderIuranList();
+      await renderSuratList();
+      await renderKasList();
+      await renderAgendaList();
+    }
+
+    // 1. DASHBOARD RENDER
+    async function renderDashboard() {
+      const resKas = await callGAS('getKas');
+      let totalMasuk = 0, totalKeluar = 0;
+      if (resKas.data) {
+        resKas.data.forEach(k => {
+          if (k.jenis === 'Pemasukan') totalMasuk += Number(k.nominal);
+          else totalKeluar += Number(k.nominal);
+        });
+      }
+      const saldo = totalMasuk - totalKeluar;
+      document.getElementById('headerKasSaldo').innerText = 'Rp ' + saldo.toLocaleString('id-ID');
+
+      const resPend = await callGAS('getPenduduk');
+      if (resPend.data) {
+        document.getElementById('dashTotalPenduduk').innerText = resPend.data.length + ' Warga';
+      }
+
+      const resSurat = await callGAS('getSurat');
+      if (resSurat.data) {
+        const pending = resSurat.data.filter(s => s.status === 'Pending').length;
+        document.getElementById('dashSuratPending').innerText = pending + ' Permohonan';
+      }
+
+      // Render mini agenda
+      const resAgenda = await callGAS('getAgenda');
+      const container = document.getElementById('dashAgendaList');
+      container.innerHTML = '';
+      if (resAgenda.data && resAgenda.data.length > 0) {
+        resAgenda.data.slice(0, 2).forEach(a => {
+          container.innerHTML += `
+            <div class="flex items-center justify-between p-2.5 bg-slate-50 rounded-2xl border border-slate-100 text-xs">
+              <div>
+                <div class="font-bold text-slate-800">${a.judul}</div>
+                <div class="text-[10px] text-slate-500"><i class="fa-regular fa-clock mr-1"></i>${a.tgl}</div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[9px] font-semibold bg-emerald-100 text-emerald-700">${a.status}</span>
+            </div>
+          `;
+        });
+      } else {
+        container.innerHTML = `<div class="text-[11px] text-slate-400 text-center py-2">Belum ada agenda mendatang.</div>`;
+      }
+    }
+
+    // 2. PENDUDUK RENDER
+    async function renderPendudukList() {
+      const res = await callGAS('getPenduduk');
+      const container = document.getElementById('listPenduduk');
+      const search = document.getElementById('searchPenduduk').value.toLowerCase();
+      container.innerHTML = '';
+
+      if (res.data) {
+        const filtered = res.data.filter(p => 
+          p.nama.toLowerCase().includes(search) || 
+          p.nik.includes(search) || 
+          p.blok.toLowerCase().includes(search)
+        );
+
+        filtered.forEach(p => {
+          container.innerHTML += `
+            <div class="clay-card p-3 flex justify-between items-center text-xs">
+              <div>
+                <div class="font-bold text-slate-800 text-sm">${p.nama} <span class="text-[10px] font-normal px-2 py-0.5 bg-slate-100 rounded-full text-slate-600">${p.status}</span></div>
+                <div class="text-[11px] text-slate-500">NIK: ${p.nik} • ${p.blok}</div>
+                <div class="text-[10px] text-slate-400 mt-0.5"><i class="fa-solid fa-phone mr-1"></i>${p.hp}</div>
+              </div>
+              ${currentUser && currentUser.role === 'Admin' ? `
+                <button onclick="editPenduduk('${p.id}')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center hover:bg-emerald-100 hover:text-emerald-600">
+                  <i class="fa-solid fa-pen"></i>
+                </button>
+              ` : ''}
+            </div>
+          `;
+        });
+      }
+    }
+
+    // 3. IURAN RENDER
+    let currentIuranFilter = 'Semua';
+    async function renderIuranList() {
+      const res = await callGAS('getIuran');
+      const container = document.getElementById('listIuran');
+      container.innerHTML = '';
+
+      if (res.data) {
+        let list = res.data;
+        if (currentUser.role === 'Warga') {
+          list = list.filter(i => i.userId === currentUser.id || i.nama === currentUser.nama);
+        }
+        if (currentIuranFilter !== 'Semua') {
+          list = list.filter(i => i.status === currentIuranFilter);
+        }
+
+        list.forEach(i => {
+          const badgeClass = i.status === 'Lunas' ? 'bg-emerald-100 text-emerald-700' : (i.status === 'Pending' ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700');
+          container.innerHTML += `
+            <div class="clay-card p-3.5 space-y-2 text-xs">
+              <div class="flex justify-between items-start">
+                <div>
+                  <div class="font-bold text-slate-800">${i.nama} (${i.blok})</div>
+                  <div class="text-[10px] text-slate-500">Bulan: <b>${i.bulan}</b> • ${i.metode}</div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${badgeClass}">${i.status}</span>
+              </div>
+              <div class="flex justify-between items-center pt-2 border-t text-[11px]">
+                <span class="font-bold text-emerald-600">Rp ${Number(i.nominal).toLocaleString('id-ID')}</span>
+                <div class="flex gap-2">
+                  ${i.bukti ? `<a href="${i.bukti}" target="_blank" class="text-xs text-indigo-600 underline"><i class="fa-solid fa-image mr-1"></i>Bukti</a>` : ''}
+                  ${currentUser.role === 'Admin' && i.status === 'Pending' ? `
+                    <button onclick="approveIuran('${i.id}')" class="px-2 py-0.5 bg-emerald-600 text-white rounded-full font-semibold text-[10px]">Setujui</button>
+                  ` : ''}
+                </div>
+              </div>
+            </div>
+          `;
+        });
+      }
+    }
+
+    function filterIuranStatus(status) {
+      currentIuranFilter = status;
+      ['Semua', 'Pending', 'Lunas'].forEach(s => {
+        const btn = document.getElementById('btnFilterIuran' + s);
+        if (s === status) btn.className = "w-1/3 py-1.5 rounded-full bg-white text-emerald-700 shadow-sm";
+        else btn.className = "w-1/3 py-1.5 rounded-full";
+      });
+      renderIuranList();
+    }
+
+    // 4. SURAT RENDER
+    async function renderSuratList() {
+      const res = await callGAS('getSurat');
+      const container = document.getElementById('listSurat');
+      container.innerHTML = '';
+
+      if (res.data) {
+        let list = res.data;
+        if (currentUser.role === 'Warga') {
+          list = list.filter(s => s.userId === currentUser.id || s.nama === currentUser.nama);
+        }
+
+        list.forEach(s => {
+          const badgeClass = s.status === 'Disetujui' ? 'bg-emerald-100 text-emerald-700' : (s.status === 'Pending' ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700');
+          container.innerHTML += `
+            <div class="clay-card p-3.5 space-y-2 text-xs">
+              <div class="flex justify-between items-start">
+                <div>
+                  <div class="font-bold text-slate-800">${s.jenis}</div>
+                  <div class="text-[10px] text-slate-500">Pemohon: ${s.nama} (${s.nik})</div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${badgeClass}">${s.status}</span>
+              </div>
+              <p class="text-[11px] text-slate-600 bg-slate-50 p-2 rounded-xl">"${s.keperluan}"</p>
+              ${s.noSurat ? `<div class="text-[10px] font-mono text-emerald-700">No: ${s.noSurat}</div>` : ''}
+              ${currentUser.role === 'Admin' && s.status === 'Pending' ? `
+                <div class="pt-2 border-t flex justify-end gap-2">
+                  <button onclick="approveSurat('${s.id}')" class="px-3 py-1 bg-emerald-600 text-white rounded-full font-semibold text-[10px]">Disetujui</button>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        });
+      }
+    }
+
+    // 5. KAS RENDER
+    async function renderKasList() {
+      const res = await callGAS('getKas');
+      const container = document.getElementById('listKas');
+      container.innerHTML = '';
+
+      let masuk = 0, keluar = 0;
+
+      if (res.data) {
+        res.data.forEach(k => {
+          const isMasuk = k.jenis === 'Pemasukan';
+          if (isMasuk) masuk += Number(k.nominal);
+          else keluar += Number(k.nominal);
+
+          container.innerHTML += `
+            <div class="clay-card p-3 flex justify-between items-center text-xs">
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full ${isMasuk ? 'bg-emerald-100 text-emerald-600' : 'bg-rose-100 text-rose-600'} flex items-center justify-center text-sm">
+                  <i class="fa-solid ${isMasuk ? 'fa-arrow-down-left' : 'fa-arrow-up-right'}"></i>
+                </div>
+                <div>
+                  <div class="font-bold text-slate-800">${k.keterangan}</div>
+                  <div class="text-[10px] text-slate-400">${k.tgl} • ${k.kategori}</div>
+                </div>
+              </div>
+              <div class="font-bold ${isMasuk ? 'text-emerald-600' : 'text-rose-600'}">
+                ${isMasuk ? '+' : '-'} Rp ${Number(k.nominal).toLocaleString('id-ID')}
+              </div>
+            </div>
+          `;
+        });
+      }
+
+      document.getElementById('kasSaldoUtama').innerText = 'Rp ' + (masuk - keluar).toLocaleString('id-ID');
+      document.getElementById('kasTotalMasuk').innerText = 'Rp ' + masuk.toLocaleString('id-ID');
+      document.getElementById('kasTotalKeluar').innerText = 'Rp ' + keluar.toLocaleString('id-ID');
+    }
+
+    // 6. AGENDA RENDER
+    async function renderAgendaList() {
+      const res = await callGAS('getAgenda');
+      const container = document.getElementById('listAgendaFull');
+      container.innerHTML = '';
+
+      if (res.data) {
+        res.data.forEach(a => {
+          container.innerHTML += `
+            <div class="clay-card p-4 space-y-2 text-xs border-l-4 border-emerald-500">
+              <div class="flex justify-between items-start">
+                <h3 class="font-bold text-slate-800 text-sm">${a.judul}</h3>
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">${a.status}</span>
+              </div>
+              <div class="text-[11px] text-slate-600 space-y-1">
+                <div><i class="fa-regular fa-clock w-4 text-emerald-600"></i>${a.tgl}</div>
+                <div><i class="fa-solid fa-location-dot w-4 text-emerald-600"></i>${a.lokasi}</div>
+              </div>
+              <p class="text-[11px] text-slate-500 bg-slate-50 p-2 rounded-xl">${a.ket}</p>
+            </div>
+          `;
+        });
+      }
+    }
+
+    // MODAL MODIFIERS & ACTIONS
+    function openModalPenduduk() {
+      document.getElementById('pendudukId').value = '';
+      document.getElementById('modalPendudukTitle').innerText = 'Tambah Data Penduduk';
+      document.getElementById('modalPenduduk').classList.remove('hidden');
+    }
+
+    function openModalBayarIuran() {
+      document.getElementById('modalIuran').classList.remove('hidden');
+    }
+
+    function openModalPengajuanSurat() {
+      document.getElementById('modalSurat').classList.remove('hidden');
+    }
+
+    function openModalKas() {
+      document.getElementById('modalKas').classList.remove('hidden');
+    }
+
+    function openModalAgenda() {
+      document.getElementById('modalAgenda').classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    // SAVE FORM HANDLERS
+    async function handleSavePenduduk(e) {
+      e.preventDefault();
+      const payload = {
+        id: document.getElementById('pendudukId').value || 'P' + Date.now().toString().slice(-4),
+        nama: document.getElementById('pNama').value,
+        nik: document.getElementById('pNIK').value,
+        noKK: document.getElementById('pNoKK').value,
+        jk: document.getElementById('pJK').value,
+        status: document.getElementById('pStatus').value,
+        ttl: document.getElementById('pTTL').value,
+        blok: document.getElementById('pBlok').value,
+        hp: document.getElementById('pHP').value
+      };
+
+      if (IS_PREVIEW) stateData.penduduk.push(payload);
+      else await callGAS('savePenduduk', payload);
+
+      closeModal('modalPenduduk');
+      renderPendudukList();
+      alert('Data penduduk berhasil disimpan!');
+    }
+
+    async function handleSaveIuran(e) {
+      e.preventDefault();
+      const payload = {
+        id: 'I' + Date.now().toString().slice(-4),
+        userId: currentUser.id,
+        nama: currentUser.nama,
+        blok: currentUser.blok,
+        bulan: document.getElementById('iBulan').value,
+        nominal: document.getElementById('iNominal').value,
+        metode: document.getElementById('iMetode').value,
+        bukti: document.getElementById('iBukti').value,
+        tgl: new Date().toISOString().split('T')[0],
+        status: 'Pending'
+      };
+
+      if (IS_PREVIEW) stateData.iuran.unshift(payload);
+      else await callGAS('saveIuran', payload);
+
+      closeModal('modalIuran');
+      renderIuranList();
+      alert('Pembayaran iuran berhasil dikirim! Menunggu verifikasi RT.');
+    }
+
+    async function handleSaveSurat(e) {
+      e.preventDefault();
+      const payload = {
+        id: 'S' + Date.now().toString().slice(-4),
+        userId: currentUser.id,
+        nama: currentUser.nama,
+        nik: currentUser.nik,
+        jenis: document.getElementById('sJenis').value,
+        keperluan: document.getElementById('sKeperluan').value,
+        tgl: new Date().toISOString().split('T')[0],
+        status: 'Pending',
+        noSurat: ''
+      };
+
+      if (IS_PREVIEW) stateData.surat.unshift(payload);
+      else await callGAS('saveSurat', payload);
+
+      closeModal('modalSurat');
+      renderSuratList();
+      alert('Permohonan surat pengantar berhasil diajukan!');
+    }
+
+    async function handleSaveKas(e) {
+      e.preventDefault();
+      const payload = {
+        id: 'K' + Date.now().toString().slice(-4),
+        tgl: new Date().toISOString().split('T')[0],
+        jenis: document.getElementById('kJenis').value,
+        kategori: document.getElementById('kKategori').value,
+        nominal: document.getElementById('kNominal').value,
+        keterangan: document.getElementById('kKet').value,
+        petugas: currentUser.nama
+      };
+
+      if (IS_PREVIEW) stateData.kas.unshift(payload);
+      else await callGAS('saveKas', payload);
+
+      closeModal('modalKas');
+      renderKasList();
+      renderDashboard();
+      alert('Transaksi Kas berhasil dicatat!');
+    }
+
+    async function handleSaveAgenda(e) {
+      e.preventDefault();
+      const payload = {
+        id: 'A' + Date.now().toString().slice(-4),
+        judul: document.getElementById('aJudul').value,
+        tgl: document.getElementById('aTgl').value,
+        lokasi: document.getElementById('aLokasi').value,
+        ket: document.getElementById('aKet').value,
+        status: 'Akan Datang'
+      };
+
+      if (IS_PREVIEW) stateData.agenda.unshift(payload);
+      else await callGAS('saveAgenda', payload);
+
+      closeModal('modalAgenda');
+      renderAgendaList();
+      renderDashboard();
+      alert('Agenda baru berhasil ditambahkan!');
+    }
+
+    // QUICK APPROVAL FUNCTIONS (ADMIN)
+    async function approveIuran(id) {
+      if (IS_PREVIEW) {
+        const item = stateData.iuran.find(i => i.id === id);
+        if (item) item.status = 'Lunas';
+      } else {
+        await callGAS('approveIuran', { id });
+      }
+      renderIuranList();
+    }
+
+    async function approveSurat(id) {
+      const noSurat = prompt('Masukkan Nomor Surat Pengantar RT:', `00${Math.floor(Math.random()*90)+10}/RT03/VII/2026`);
+      if (noSurat) {
+        if (IS_PREVIEW) {
+          const item = stateData.surat.find(s => s.id === id);
+          if (item) {
+            item.status = 'Disetujui';
+            item.noSurat = noSurat;
+          }
+        } else {
+          await callGAS('approveSurat', { id, noSurat });
+        }
+        renderSuratList();
+      }
+    }
+
+    function toggleConfigInfo() {
+      alert("Mode Preview (Canvas Mode):\n• IS_PREVIEW = true (Data tersimpan sementara di memori browser).\n\nUntuk menyambungkan dengan Google Sheets & GAS:\n1. Buka Code.gs dan deploy sebagai Web App.\n2. Salin URL Deploy.\n3. Ubah IS_PREVIEW = false di file HTML ini dan masukkan URL Deploy ke variabel GAS_URL.");
+    }
+  </script>
+</body>
+</html>
